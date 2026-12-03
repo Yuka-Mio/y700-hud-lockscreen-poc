@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hud_screen_off_label">Y700 HUD 息屏服务</string>
+    <string name="hud_screen_off_desc">仅用于响应 Endfield HUD 锁屏左下角电源键的一键息屏操作（调用系统 GLOBAL_ACTION_LOCK_SCREEN，不读取屏幕内容，不消耗后台电量）。</string>
+    <string name="hud_device_admin_desc">作为 Y700 Endfield HUD 锁屏左下角电源键一键息屏的备用锁屏权限。</string>
+</resources>

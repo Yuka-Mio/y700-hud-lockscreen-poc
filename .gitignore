@@ -1,0 +1,22 @@
+# 构建产物
+build/
+build-*/
+*.apk
+*.idsig
+*.dex
+*.class
+
+# 签名密钥（脚本自动生成的 debug keystore 也不入库）
+*.jks
+*.keystore
+keystore.properties
+local.properties
+
+# 根目录真机截图（体积大，仅按需保留）
+/*.png
+
+# IDE / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

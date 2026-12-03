@@ -1,0 +1,137 @@
+{
+  "semesterStartDate": "2026-09-07",
+  "cautionMinutes": 30,
+  "urgentMinutes": 15,
+  "courses": [
+    {
+      "dayOfWeek": 1,
+      "startTime": "10:15",
+      "endTime": "11:45",
+      "name": "化工识图与绘图",
+      "location": "南校区3-204",
+      "startWeek": 1,
+      "endWeek": 20,
+      "weekType": "all"
+    },
+    {
+      "dayOfWeek": 1,
+      "startTime": "14:30",
+      "endTime": "17:45",
+      "name": "分析化学",
+      "location": "南校区11-606",
+      "startWeek": 1,
+      "endWeek": 20,
+      "weekType": "all"
+    },
+    {
+      "dayOfWeek": 2,
+      "startTime": "08:30",
+      "endTime": "10:00",
+      "name": "无机化学",
+      "location": "南校区3-303",
+      "startWeek": 1,
+      "endWeek": 20,
+      "weekType": "all"
+    },
+    {
+      "dayOfWeek": 2,
+      "startTime": "10:15",
+      "endTime": "11:45",
+      "name": "无机化学",
+      "location": "南校区3-204",
+      "startWeek": 1,
+      "endWeek": 20,
+      "weekType": "all"
+    },
+    {
+      "dayOfWeek": 2,
+      "startTime": "14:30",
+      "endTime": "17:45",
+      "name": "人工智能与信息技术",
+      "location": "南校区11-305",
+      "startWeek": 1,
+      "endWeek": 20,
+      "weekType": "all"
+    },
+    {
+      "dayOfWeek": 3,
+      "startTime": "08:30",
+      "endTime": "10:00",
+      "name": "匹克球1",
+      "location": "未排地点",
+      "startWeek": 1,
+      "endWeek": 20,
+      "weekType": "all"
+    },
+    {
+      "dayOfWeek": 3,
+      "startTime": "16:15",
+      "endTime": "17:45",
+      "name": "大学英语（一）",
+      "location": "南校区4-203",
+      "startWeek": 1,
+      "endWeek": 20,
+      "weekType": "all"
+    },
+    {
+      "dayOfWeek": 3,
+      "startTime": "19:00",
+      "endTime": "21:20",
+      "name": "化工识图与绘图",
+      "location": "南校区3-303",
+      "startWeek": 1,
+      "endWeek": 20,
+      "weekType": "all"
+    },
+    {
+      "dayOfWeek": 4,
+      "startTime": "10:15",
+      "endTime": "11:45",
+      "name": "心理健康教育",
+      "location": "南校区3-503",
+      "startWeek": 1,
+      "endWeek": 20,
+      "weekType": "all"
+    },
+    {
+      "dayOfWeek": 4,
+      "startTime": "14:30",
+      "endTime": "16:00",
+      "name": "思想道德与法治（一）",
+      "location": "南校区4-204",
+      "startWeek": 1,
+      "endWeek": 20,
+      "weekType": "all"
+    },
+    {
+      "dayOfWeek": 4,
+      "startTime": "19:00",
+      "endTime": "21:20",
+      "name": "电影欣赏",
+      "location": "南校区1-201",
+      "startWeek": 1,
+      "endWeek": 20,
+      "weekType": "all"
+    },
+    {
+      "dayOfWeek": 5,
+      "startTime": "08:30",
+      "endTime": "10:00",
+      "name": "心理健康教育",
+      "location": "南校区4-504",
+      "startWeek": 1,
+      "endWeek": 20,
+      "weekType": "all"
+    },
+    {
+      "dayOfWeek": 5,
+      "startTime": "14:30",
+      "endTime": "17:45",
+      "name": "大学英语（一）",
+      "location": "南校区1-401",
+      "startWeek": 1,
+      "endWeek": 20,
+      "weekType": "all"
+    }
+  ]
+}

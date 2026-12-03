@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>ENDFIELD // O.M.V. DIJIANG WATCH LOCK v4</title>
+<style>
+  @font-face {
+    font-family: 'HarmonyOS Sans';
+    src: url('endfield/HarmonyOS_Regular.ttf') format('truetype');
+    font-weight: 400;
+  }
+  @font-face {
+    font-family: 'HarmonyOS Sans';
+    src: url('endfield/HarmonyOS_Bold.ttf') format('truetype');
+    font-weight: 700;
+  }
+
+  :root {
+    --ef-yellow: #ffe600;
+    --ef-gold: #e6c229;
+    --ef-ink: #1b1d22;
+    --ease-std: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #030405;
+    color: #f4f6f8;
+    font-family: 'HarmonyOS Sans', -apple-system, sans-serif;
+    touch-action: none;
+  }
+
+  /* Authentic Endfield Watch dark cockpit atmosphere + warm golden ambient bloom */
+  #hud-root {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(ellipse 36% 34% at 69% 25%, rgba(255, 220, 48, 0.16) 0%, rgba(210, 175, 25, 0.05) 45%, transparent 72%),
+      radial-gradient(ellipse 34% 26% at 50% 82%, rgba(255, 220, 36, 0.17) 0%, rgba(190, 155, 20, 0.05) 48%, transparent 74%),
+      radial-gradient(circle at 49% 49%, #13161b 0%, #080a0d 54%, #020304 100%);
+    perspective: 1350px;
+    will-change: transform, opacity;
+    transition: opacity 150ms var(--ease-std), transform 150ms var(--ease-std);
+  }
+
+  #hud-root.unlocking {
+    opacity: 0;
+    transform: scale(1.045) translate3d(0, 0, 0);
+  }
+
+  /* 1105x692 spherical Watch cockpit coordinate stage */
+  #watch-stage {
+    position: relative;
+    width: 1105px;
+    height: 692px;
+    flex-shrink: 0;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  /* Ultra-subtle background orbital rings (clean, no chunky gear blocks!) */
+  .bg-ring-outer {
+    position: absolute;
+    left: 50%;
+    top: 49%;
+    width: 840px;
+    height: 840px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    opacity: 0.24;
+  }
+  .bg-ring-outer img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    animation: slowSpin 130s linear infinite;
+  }
+
+  .orbit-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* 4-point star sparkles (real ui_plus_fx.png) */
+  .sparkle {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
+    opacity: 0.72;
+    animation: twinkle 3.8s ease-in-out infinite;
+  }
+  .sp1 { left: 266px; top: 54px;  animation-delay: 0s; }
+  .sp2 { left: 830px; top: 48px;  animation-delay: 1.2s; width: 20px; height: 20px; }
+  .sp3 { left: 170px; top: 536px; animation-delay: 2.1s; }
+  .sp4 { left: 896px; top: 584px; animation-delay: 0.8s; }
+
+  @keyframes slowSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes twinkle { 0%, 100% { opacity: 0.35; transform: scale(0.86); } 50% { opacity: 0.92; transform: scale(1.1); } }
+  .paused-anim { animation-play-state: paused !important; }
+
+  /* ========== TOP FLOATING UTILITY & TELEMETRY BAR ========== */
+  .top-left-icons {
+    position: absolute;
+    left: 222px;
+    top: 90px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    z-index: 26;
+    transform: rotate(-2deg);
+  }
+  .top-icon-btn {
+    position: relative;
+    width: 28px;
+    height: 26px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .top-icon-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
+  }
+  .top-icon-btn .badge-dot {
+    position: absolute;
+    right: -4px;
+    top: -3px;
+    width: 8px;
+    height: 8px;
+    background: #ff6b2b;
+    transform: rotate(45deg);
+    box-shadow: 0 0 8px #ff6b2b;
+  }
+
+  .top-fps-badge {
+    position: absolute;
+    left: 446px;
+    top: 22px;
+    text-align: center;
+    pointer-events: none;
+    z-index: 20;
+    opacity: 0.68;
+  }
+  .top-fps-badge .num {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    color: #e0e5ec;
+    font-variant-numeric: tabular-nums;
+  }
+  .top-fps-badge .lbl {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: #8b929c;
+  }
+
+  .top-currency-row {
+    position: absolute;
+    left: 466px;
+    top: 84px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    z-index: 24;
+  }
+  .curr-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+  }
+  .curr-pill img {
+    width: 23px;
+    height: 23px;
+    object-fit: contain;
+  }
+  .curr-plus {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #14161a;
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  /* Upper-left rim AP / Battery pill (matching 105/360 +) */
+  .ap-bar {
+    position: absolute;
+    left: 362px;
+    top: 138px;
+    z-index: 26;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(18, 20, 24, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 18px;
+    padding: 3px 6px 3px 8px;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  }
+  .ap-bar img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+  }
+
+  /* ========== LEFT 4 CURVED ARC GLASS BUTTONS (3D Spherical Wrap + Holographic Glass!) ========== */
+  .left-arc-group {
+    position: absolute;
+    left: 106px;
+    top: 132px;
+    width: 215px;
+    height: 362px;
+    z-index: 24;
+    transform-origin: right center;
+    transform: rotateY(15deg) rotateZ(-0.5deg);
+    transform-style: preserve-3d;
+  }
+
+  .game-arc-btn {
+    position: absolute;
+    border: none;
+    background: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: transform 100ms var(--ease-snap), filter 100ms ease;
+  }
+  .game-arc-btn:active {
+    transform: scale(0.95);
+    filter: brightness(1.1);
+  }
+
+  /* Subtle outer holographic double glass rim (matching Image 1's delicate offset bezel!) */
+  .game-arc-btn .btn-echo {
+    position: absolute;
+    inset: -3px;
+    width: calc(100% + 6px);
+    height: calc(100% + 6px);
+    object-fit: contain;
+    transform: translate(5px, 4px) scale(1.015);
+    opacity: 0.28;
+    filter: brightness(1.35) contrast(1.08);
+    pointer-events: none;
+  }
+
+  /* Luminous translucent pearlescent silver-white glass body */
+  .game-arc-btn .btn-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0.78;
+    filter: brightness(1.08) contrast(0.96) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+  }
+  .game-arc-btn.active .btn-bg {
+    opacity: 0.90;
+    filter: brightness(1.15) contrast(1.0) drop-shadow(0 0 14px rgba(255, 255, 255, 0.28));
+  }
+
+  .game-arc-btn .btn-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .game-arc-btn .btn-ico {
+    width: 33px;
+    height: 33px;
+    object-fit: contain;
+    filter: brightness(0.16);
+  }
+  .game-arc-btn.gacha-glow .btn-ico {
+    filter: brightness(1.02) drop-shadow(0 0 5px rgba(255, 230, 0, 0.95));
+  }
+  .game-arc-btn .btn-lbl {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #20232a;
+  }
+
+  /* Clean non-overlapping curved arc cadence matching Image 1 */
+  #arc-1 { left: 44px; top: 0px;   width: 158px; height: 87px; }
+  #arc-2 { left: 16px; top: 91px;  width: 128px; height: 89px; }
+  #arc-3 { left: 6px;  top: 185px; width: 130px; height: 92px; }
+  #arc-4 { left: 19px; top: 282px; width: 142px; height: 69px; }
+
+  /* Flowing 3-strand wavy data cables placed strictly in the gaps between buttons & Watch ring */
+  .wavy-wires-svg {
+    position: absolute;
+    left: 242px;
+    top: 132px;
+    width: 82px;
+    height: 365px;
+    pointer-events: none;
+    z-index: 19;
+  }
+
+  /* ========== CENTER GIANT CIRCULAR WATCH LENS (O.M.V. DIJIANG) ========== */
+  .center-watch-shell {
+    position: absolute;
+    left: 552px;
+    top: 342px;
+    width: 516px;
+    height: 516px;
+    transform: translate(-50%, -50%);
+    z-index: 16;
+  }
+
+  /* Delicate tapered white left/right Watch arcs + golden hairline rim */
+  .inring-svg {
+    position: absolute;
+    inset: -12px;
+    width: calc(100% + 24px);
+    height: calc(100% + 24px);
+    pointer-events: none;
+    z-index: 22;
+  }
+
+  .tri-left {
+    position: absolute;
+    left: -1px;
+    top: 160px;
+    width: 20px;
+    height: 18px;
+    transform: rotate(-78deg);
+    z-index: 25;
+    pointer-events: none;
+    filter: sepia(100%) saturate(950%) hue-rotate(8deg) brightness(1.15);
+  }
+  .tri-top-right {
+    position: absolute;
+    right: -4px;
+    top: 42px;
+    width: 30px;
+    height: 26px;
+    transform: rotate(32deg);
+    z-index: 25;
+    pointer-events: none;
+    filter: sepia(100%) saturate(950%) hue-rotate(8deg) brightness(1.15);
+  }
+
+  .watch-lens {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 44%, rgba(22, 26, 32, 0.56) 0%, rgba(9, 11, 14, 0.92) 64%, rgba(5, 6, 8, 0.98) 100%);
+    border: 1px solid rgba(255, 224, 60, 0.34);
+    box-shadow: inset 0 0 54px rgba(0, 0, 0, 0.85), 0 0 36px rgba(0, 0, 0, 0.72);
+  }
+
+  .starfield-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.45;
+  }
+
+  .lens-pane {
+    position: absolute;
+    inset: 0;
+    display: none;
+  }
+  .lens-pane.active { display: block; }
+
+  /* ---- VIEW 1 (DEFAULT): O.M.V. DIJIANG SPACESHIP ---- */
+  #ship-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+  }
+  .ship-reticle {
+    position: absolute;
+    top: 72px;
+    left: 51%;
+    width: 112px;
+    height: 112px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    pointer-events: none;
+  }
+  .ship-beam {
+    position: absolute;
+    top: 66px;
+    left: 52.5%;
+    width: 4.5px;
+    height: 148px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, rgba(255, 232, 40, 0.04) 0%, rgba(255, 238, 60, 0.92) 72%, #ffffff 100%);
+    box-shadow: 0 0 18px rgba(255, 232, 30, 0.88), 0 0 6px #ffffff;
+    pointer-events: none;
+    z-index: 6;
+  }
+  .ship-beam-pointer {
+    position: absolute;
+    top: 208px;
+    left: 52.5%;
+    width: 0;
+    height: 0;
+    transform: translateX(-50%);
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 16px solid #ffffff;
+    filter: drop-shadow(0 0 8px rgba(255, 232, 30, 0.95));
+    z-index: 7;
+    pointer-events: none;
+  }
+  #spaceship-img {
+    position: relative;
+    width: 462px;
+    height: 462px;
+    margin-top: -58px;
+    object-fit: contain;
+    z-index: 5;
+    filter: brightness(1.06) contrast(1.1) drop-shadow(0 18px 26px rgba(0, 0, 0, 0.9));
+    pointer-events: none;
+  }
+  .ship-caption {
+    position: absolute;
+    bottom: 142px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .ship-name {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #f4f6f8;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.92);
+  }
+  .ship-hub-row {
+    margin-top: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    color: #d6dde6;
+    letter-spacing: 0.04em;
+  }
+  .ship-hub-row img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.85));
+  }
+
+  /* ---- VIEW 2: REAL 225-COUNTRY 3D WORLD MAP ---- */
+  #world-map-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .map-ctrl-col {
+    position: absolute; left: 42px; top: 50%; transform: translateY(-50%);
+    z-index: 15; display: flex; flex-direction: column; gap: 5px;
+  }
+  .map-btn {
+    width: 26px; height: 26px; border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(14,16,20,0.85); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .map-tag {
+    position: absolute; top: 52px; left: 50%; transform: translateX(-50%);
+    background: rgba(14,16,20,0.82); border: 1px solid rgba(255,230,0,0.5);
+    color: var(--ef-yellow); font-size: 11px; font-weight: 700; padding: 3px 10px;
+    letter-spacing: 0.1em; pointer-events: none;
+  }
+
+  /* ---- VIEW 3: GIANT CLOCK ---- */
+  .clock-hero-wrap {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding-bottom: 72px; gap: 8px;
+  }
+  .clock-hero-digits {
+    font-size: 74px; font-weight: 700; letter-spacing: 0.04em; color: #ffffff;
+    font-variant-numeric: tabular-nums; text-shadow: 0 0 28px rgba(255,230,0,0.32); line-height: 1;
+  }
+  .clock-hero-date { font-size: 14px; letter-spacing: 0.22em; color: var(--ef-yellow); text-transform: uppercase; }
+
+  /* ---- VIEW 4: SYSTEM TELEMETRY ---- */
+  .sys-panel-wrap {
+    position: absolute; left: 74px; right: 74px; top: 96px; bottom: 142px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: center;
+  }
+  .sys-box {
+    background: rgba(20,22,26,0.88); border: 1px solid rgba(255,255,255,0.16);
+    border-left: 3px solid var(--ef-yellow); padding: 10px 12px;
+  }
+  .sys-box .k { font-size: 10px; color: #8c929c; letter-spacing: 0.1em; }
+  .sys-box .v { margin-top: 3px; font-size: 16px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+
+  /* Exploration Level Pill (matching Image 1 exactly!) */
+  .explore-pill {
+    position: absolute;
+    left: 256px;
+    top: 462px;
+    z-index: 25;
+    transform: translateZ(20px);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(16, 18, 22, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    padding: 3px 7px 3px 8px;
+    font-size: 12px;
+    color: #dce2ea;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.68);
+  }
+  .explore-tick { width: 3px; height: 12px; background: var(--ef-yellow); border-radius: 1px; }
+  .explore-ico { width: 22px; height: 15px; object-fit: contain; }
+  .explore-pill b { font-size: 17px; color: #ffffff; font-variant-numeric: tabular-nums; margin-left: 2px; }
+  .explore-info-dot {
+    width: 15px; height: 15px; border-radius: 50%; background: #ffffff; color: #14161a;
+    font-size: 10px; font-weight: 700; font-style: italic;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  /* ========== BOTTOM TWIN CURVED AMBER-GOLD GLASS ARC SECTORS (Exact SVG Geometry!) ========== */
+  .bottom-arcs-wrap {
+    position: absolute;
+    left: 552px;
+    top: 490px;
+    width: 348px;
+    height: 92px;
+    transform: translateX(-50%) translateZ(28px);
+    z-index: 30;
+  }
+
+  .bottom-arcs-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 6px 20px rgba(255, 212, 24, 0.38));
+    pointer-events: none;
+  }
+
+  .arc-hit-btn {
+    position: absolute;
+    top: 22px;
+    height: 58px;
+    width: 164px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.58);
+    transition: transform 90ms var(--ease-snap), filter 90ms ease;
+  }
+  .arc-hit-btn:active { transform: scale(0.95); filter: brightness(1.15); }
+  .arc-hit-btn.left-hit  { left: 6px;  padding-left: 16px; }
+  .arc-hit-btn.right-hit { right: 6px; padding-right: 16px; }
+  .arc-hit-btn img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
+  }
+
+  /* Clean ENDFIELD INDUSTRIES glowing logo directly below twin amber arcs */
+  .endfield-logo-wrap {
+    position: absolute;
+    left: 552px;
+    top: 602px;
+    width: 126px;
+    height: 36px;
+    transform: translateX(-50%);
+    z-index: 28;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .endfield-logo-wrap .logo-bloom { position: absolute; width: 146px; height: 42px; object-fit: contain; opacity: 0.62; }
+  .endfield-logo-wrap .logo-main  { position: relative; width: 112px; height: 25px; object-fit: contain; }
+
+  /* ========== BOTTOM-LEFT RED POWER UNLOCK + ADMINISTRATOR CARD ========== */
+  .bl-card-cluster {
+    position: absolute;
+    left: 102px;
+    top: 514px;
+    z-index: 32;
+    transform: translateZ(30px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .quit-power-btn {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(255, 75, 75, 0.36);
+    border-radius: 4px;
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(160, 28, 28, 0.4) 0px, rgba(160, 28, 28, 0.4) 3px,
+      rgba(22, 10, 12, 0.88) 3px, rgba(22, 10, 12, 0.88) 6px
+    );
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7), inset 0 0 10px rgba(255, 60, 60, 0.24);
+    transition: transform 90ms var(--ease-snap);
+  }
+  .quit-power-btn:active { transform: scale(0.9); }
+  .quit-power-btn svg { width: 21px; height: 21px; filter: drop-shadow(0 0 6px rgba(255, 90, 90, 0.8)); }
+
+  .admin-card {
+    position: relative;
+    width: 232px;
+    height: 84px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-bottom: 1.5px solid rgba(255, 145, 65, 0.82);
+    border-right: 1.5px solid rgba(255, 145, 65, 0.62);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.82), 0 0 16px rgba(255, 130, 50, 0.16);
+    transform: rotate(-3deg);
+    cursor: pointer;
+  }
+  .admin-card .card-bg {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    filter: brightness(0.62) contrast(1.08);
+  }
+  .admin-card .card-overlay {
+    position: relative; z-index: 2; width: 100%; height: 100%; padding: 8px 10px;
+    display: flex; align-items: center; gap: 10px;
+    background: linear-gradient(90deg, rgba(14,16,20,0.68) 0%, rgba(16,18,22,0.34) 58%, rgba(255,130,50,0.24) 100%);
+  }
+  .admin-avatar {
+    width: 54px; height: 54px; border-radius: 4px;
+    border: 1.5px solid rgba(255, 255, 255, 0.72); object-fit: cover; flex-shrink: 0;
+  }
+  .admin-info { flex: 1; min-width: 0; }
+  .admin-name { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .admin-mid { display: flex; align-items: center; justify-content: space-between; margin-top: 2px; }
+  .admin-lv { font-size: 25px; font-weight: 700; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+  .admin-rank-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(18, 16, 15, 0.78);
+    border: 1px solid rgba(255, 148, 66, 0.72);
+    border-radius: 12px;
+    padding: 2px 7px;
+    font-size: 9px;
+    color: #ffd39b;
+  }
+  .admin-rank-pill b { color: #ff8c38; font-size: 11px; }
+  .admin-uid { margin-top: 2px; font-size: 10px; color: rgba(230,235,240,0.72); font-variant-numeric: tabular-nums; }
+
+  /* ========== TOP-RIGHT GLOWING BANNER / LIVE CLOCK FRAME + CLOSE BUTTON ========== */
+  .tr-banner-group {
+    position: absolute;
+    left: 726px;
+    top: 84px;
+    z-index: 28;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .banner-clock-frame {
+    position: relative;
+    width: 236px;
+    height: 82px;
+    transform: rotate(-3.5deg) skewX(-6deg);
+    cursor: pointer;
+    filter: drop-shadow(0 0 18px rgba(255, 224, 30, 0.42));
+  }
+  .banner-clock-frame .banner-bg {
+    position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); object-fit: fill;
+  }
+  .banner-news-tag {
+    position: absolute; left: 2px; top: -11px;
+    background: #d92d20; color: #fff; font-size: 8px; font-weight: 700;
+    letter-spacing: 0.1em; padding: 1px 6px; z-index: 4;
+  }
+  .banner-inner {
+    position: relative; z-index: 3; width: 100%; height: 100%; padding: 8px 14px;
+    background: linear-gradient(125deg, rgba(16,18,22,0.92) 0%, rgba(34,30,18,0.88) 65%, rgba(255,224,30,0.24) 100%);
+    border: 1.5px solid rgba(255, 230, 0, 0.9);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .banner-top { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--ef-yellow); }
+  #tr-clock { font-size: 32px; font-weight: 700; line-height: 1; letter-spacing: 0.04em; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(255,230,0,0.38); }
+  .banner-sub { display: flex; justify-content: space-between; font-size: 9px; color: rgba(255,255,255,0.72); letter-spacing: 0.1em; }
+
+  .close-circle-btn {
+    position: relative; width: 34px; height: 34px; border: none; background: none;
+    cursor: pointer; margin-top: -20px; transition: transform 90ms var(--ease-snap);
+  }
+  .close-circle-btn:active { transform: scale(0.88); }
+  .close-circle-btn img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 8px rgba(255,255,255,0.5)); }
+
+  /* ========== RIGHT 2-COLUMN CURVED TILES (3D Spherical Wrap + Luminous Glass!) ========== */
+  .right-tile-arc {
+    position: absolute;
+    left: 816px;
+    top: 174px;
+    width: 196px;
+    height: 416px;
+    z-index: 24;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transform-origin: left center;
+    transform: rotateY(-15deg);
+    transform-style: preserve-3d;
+  }
+
+  .rt-row {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-start;
+  }
+  .rt-row:nth-child(1) { transform: translateX(0px)   rotate(-4deg)  skewX(-4deg); }
+  .rt-row:nth-child(2) { transform: translateX(18px)  rotate(-2deg)  skewX(-2deg); }
+  .rt-row:nth-child(3) { transform: translateX(26px)  rotate(0deg)   skewX(0deg); }
+  .rt-row:nth-child(4) { transform: translateX(16px)  rotate(2.5deg) skewX(2deg); }
+  .rt-row:nth-child(5) { transform: translateX(-8px)  rotate(5deg)   skewX(5deg); }
+  .rt-row.ghost-row {
+    transform: translateX(-38px) rotate(8deg) skewX(8deg);
+    opacity: 0.28;
+    pointer-events: none;
+    mask-image: linear-gradient(180deg, rgba(0,0,0,0.9) 0%, transparent 72%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.9) 0%, transparent 72%);
+  }
+
+  .game-tile {
+    position: relative;
+    width: 78px;
+    height: 70px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: transform 90ms var(--ease-snap), filter 90ms ease;
+  }
+  .game-tile:active { transform: scale(0.93); filter: brightness(1.12); }
+  .game-tile .t-echo {
+    position: absolute;
+    inset: -2px;
+    width: calc(100% + 4px);
+    height: calc(100% + 4px);
+    object-fit: fill;
+    transform: translate(3px, 3px);
+    opacity: 0.22;
+    filter: brightness(1.3);
+    pointer-events: none;
+  }
+  .game-tile .t-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    opacity: 0.80;
+    filter: brightness(1.06) contrast(0.98) drop-shadow(0 5px 12px rgba(0, 0, 0, 0.5));
+  }
+  .game-tile .t-content {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  }
+  .game-tile .t-ico { width: 28px; height: 28px; object-fit: contain; filter: brightness(0.15); }
+  .game-tile .t-lbl { font-size: 10.5px; font-weight: 700; color: #1b1e24; letter-spacing: 0.02em; white-space: nowrap; }
+
+  .bl-micro-status {
+    position: fixed; left: 20px; bottom: 12px; z-index: 30;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11px; color: rgba(215,222,230,0.56);
+    font-variant-numeric: tabular-nums; letter-spacing: 0.04em; pointer-events: none;
+  }
+  .sig-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; }
+  .sig-bars i { display: block; width: 2px; background: #8be28b; }
+</style>
+</head>
+<body>
+  <div id="hud-root">
+    <div id="watch-stage">
+      <!-- Clean subtle outer Watch ring -->
+      <div class="bg-ring-outer"><img id="ring-outer-img" src="watch_game/ui_out_ring.png" alt="" /></div>
+
+      <!-- Precision atmospheric orbital hairlines -->
+      <svg class="orbit-svg" viewBox="0 0 1105 692" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="552" cy="342" r="466" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1" />
+        <circle cx="552" cy="342" r="392" fill="none" stroke="rgba(255,225,80,0.12)" stroke-width="1" />
+        <circle cx="552" cy="342" r="286" fill="none" stroke="rgba(255,225,70,0.22)" stroke-width="1" />
+        <!-- Upper-right warm gold rim accent -->
+        <path d="M 730 100 A 284 284 0 0 1 820 245" fill="none" stroke="#ffe600" stroke-width="2.2" stroke-linecap="round" opacity="0.82" />
+      </svg>
+
+      <!-- Real 4-point Sparkle Stars -->
+      <img class="sparkle sp1" src="watch_game/ui_plus_fx.png" alt="" />
+      <img class="sparkle sp2" src="watch_game/ui_plus_fx.png" alt="" />
+      <img class="sparkle sp3" src="watch_game/ui_plus_fx.png" alt="" />
+      <img class="sparkle sp4" src="watch_game/ui_plus_fx.png" alt="" />
+
+      <!-- Top-Left Clean Utility Icons -->
+      <div class="top-left-icons flicker-target">
+        <button class="top-icon-btn" data-view="sys" title="系统遥测">
+          <img src="watch_game/ui_main_menu_option_btn.png" alt="" />
+        </button>
+        <button class="top-icon-btn" data-view="clock" title="大号时钟">
+          <svg viewBox="0 0 32 22" width="26" height="19" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="1.5" y="2" width="29" height="18" rx="1.5" fill="#f0f3f7" />
+            <path d="M1.5 3.2 L16 13.2 L30.5 3.2" stroke="#0b0d10" stroke-width="2.5" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button class="top-icon-btn" data-view="map" title="世界地图">
+          <img src="watch_game/ui_main_menu_notice_btn.png" alt="" />
+          <span class="badge-dot"></span>
+        </button>
+      </div>
+
+      <!-- Top-Center FPS Badge -->
+      <div class="top-fps-badge flicker-target">
+        <div class="num" id="top-fps">120</div>
+        <div class="lbl">FPS</div>
+      </div>
+
+      <!-- Top-Center Currency / Live Vitals -->
+      <div class="top-currency-row flicker-target">
+        <div class="curr-pill">
+          <img src="watch_game/item_originium_recharge.png" alt="" />
+          <span id="curr-gyro">200</span>
+          <span class="curr-plus">+</span>
+        </div>
+        <div class="curr-pill">
+          <img src="watch_game/currency_icon02.png" alt="" />
+          <span id="curr-hz">120Hz</span>
+          <span class="curr-plus">+</span>
+        </div>
+      </div>
+
+      <!-- Upper-Left AP / Battery Pill -->
+      <div class="ap-bar flicker-target">
+        <img src="watch_game/item_ap.png" alt="" />
+        <span id="ap-bat">--/100</span>
+        <span class="curr-plus">+</span>
+      </div>
+
+      <!-- Flowing 3-Strand Wavy Data Cables (Cleanly positioned in gaps between buttons & Watch ring!) -->
+      <svg class="wavy-wires-svg flicker-target" viewBox="0 0 82 365" xmlns="http://www.w3.org/2000/svg">
+        <!-- Gap 1-2 micro crosshatch node -->
+        <g stroke="rgba(255,255,255,0.58)" stroke-width="1" fill="none">
+          <line x1="20" y1="84" x2="48" y2="84" />
+          <path d="M 30 81 L 36 87 M 36 81 L 30 87" />
+        </g>
+        <!-- Gap 2-3 triple wavy data ribbon -->
+        <g stroke="rgba(255,255,255,0.48)" stroke-width="1" fill="none">
+          <path d="M 0 176 C 18 168, 36 184, 56 176" />
+          <path d="M 0 181 C 18 173, 36 189, 56 181" />
+          <path d="M 0 186 C 18 178, 36 194, 56 186" />
+        </g>
+        <!-- Gap 3-4 triple wavy data ribbon -->
+        <g stroke="rgba(255,255,255,0.46)" stroke-width="1" fill="none">
+          <path d="M 4 276 C 22 268, 42 284, 66 276" />
+          <path d="M 4 281 C 22 273, 42 289, 66 281" />
+          <path d="M 4 286 C 22 278, 42 294, 66 286" />
+        </g>
+      </svg>
+
+      <!-- LEFT 4 CURVED ARC GLASS BUTTONS (3D Wrapped + Holographic Double-Bevel!) -->
+      <nav class="left-arc-group flicker-target">
+        <button class="game-arc-btn active" id="arc-1" data-view="ship">
+          <img class="btn-echo" src="watch_game/rightbutton_bg01.png" alt="" />
+          <img class="btn-bg" src="watch_game/rightbutton_bg01.png" alt="" />
+          <div class="btn-content">
+            <img class="btn-ico" src="watch_game/charinfo_icon.png" alt="" />
+            <span class="btn-lbl">干员</span>
+          </div>
+        </button>
+        <button class="game-arc-btn" id="arc-2" data-view="map">
+          <img class="btn-echo" src="watch_game/rightbutton_bg02.png" alt="" />
+          <img class="btn-bg" src="watch_game/rightbutton_bg02.png" alt="" />
+          <div class="btn-content">
+            <img class="btn-ico" src="watch_game/checkin_icon.png" alt="" />
+            <span class="btn-lbl">地图</span>
+          </div>
+        </button>
+        <button class="game-arc-btn gacha-glow" id="arc-3" data-view="clock">
+          <img class="btn-echo" src="watch_game/rightbutton_bg03.png" alt="" />
+          <img class="btn-bg" src="watch_game/rightbutton_bg03.png" alt="" />
+          <div class="btn-content">
+            <img class="btn-ico" src="watch_game/gacha_icon.png" alt="" />
+            <span class="btn-lbl">时钟</span>
+          </div>
+        </button>
+        <button class="game-arc-btn" id="arc-4" data-view="sys">
+          <img class="btn-echo" src="watch_game/rightbutton_bg04.png" alt="" />
+          <img class="btn-bg" src="watch_game/rightbutton_bg04.png" alt="" />
+          <div class="btn-content">
+            <img class="btn-ico" src="watch_game/purchase_icon.png" alt="" />
+            <span class="btn-lbl">系统监控</span>
+          </div>
+        </button>
+      </nav>
+
+      <!-- CENTER GIANT WATCH RING + REAL O.M.V. DIJIANG SPACESHIP -->
+      <section class="center-watch-shell flicker-target">
+        <!-- Razor-sharp tapered white left & right arcs + fine golden inner hairlines -->
+        <svg class="inring-svg" viewBox="0 0 540 540" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="arcFade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12" />
+              <stop offset="18%" stop-color="#ffffff" stop-opacity="0.96" />
+              <stop offset="82%" stop-color="#ffffff" stop-opacity="0.96" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.12" />
+            </linearGradient>
+          </defs>
+          <path d="M 52 120 A 258 258 0 0 0 52 420" fill="none" stroke="url(#arcFade)" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M 488 120 A 258 258 0 0 1 488 420" fill="none" stroke="url(#arcFade)" stroke-width="2.4" stroke-linecap="round" />
+          <!-- Delicate warm gold inner orbit + tick dashes -->
+          <circle cx="270" cy="270" r="248" fill="none" stroke="rgba(255,224,72,0.26)" stroke-width="1" stroke-dasharray="12 24 3 18" />
+          <circle cx="270" cy="270" r="263" fill="none" stroke="rgba(255,224,72,0.34)" stroke-width="0.9" />
+          <!-- Subtle inner arc notch blocks matching Image 1 -->
+          <path d="M 60 220 L 66 220 M 54 270 L 62 270 M 60 320 L 66 320" stroke="rgba(255,255,255,0.7)" stroke-width="2" />
+          <path d="M 480 220 L 474 220 M 486 270 L 478 270 M 480 320 L 474 320" stroke="rgba(255,255,255,0.7)" stroke-width="2" />
+        </svg>
+        <img class="tri-left" src="watch_game/ui_triangle_fx.png" alt="" />
+        <img class="tri-top-right" src="watch_game/ui_triangle_fx.png" alt="" />
+
+        <div class="watch-lens">
+          <svg class="starfield-svg" viewBox="0 0 516 516" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="258" cy="258" r="204" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="2 10" />
+            <circle cx="258" cy="258" r="138" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+            <g fill="#ffffff" opacity="0.62">
+              <circle cx="118" cy="138" r="1.4" /><circle cx="176" cy="92" r="1.1" /><circle cx="348" cy="112" r="1.4" />
+              <circle cx="394" cy="168" r="1.2" /><circle cx="96" cy="248" r="1.1" /><circle cx="426" cy="264" r="1.3" />
+              <circle cx="144" cy="342" r="1.2" /><circle cx="378" cy="336" r="1.4" /><circle cx="210" cy="168" r="1.0" />
+              <circle cx="312" cy="152" r="1.2" /><circle cx="164" cy="288" r="1.1" /><circle cx="346" cy="278" r="1.0" />
+            </g>
+          </svg>
+
+          <!-- VIEW 1 (DEFAULT): REAL O.M.V. DIJIANG SPACESHIP -->
+          <div class="lens-pane active" id="view-ship">
+            <div id="ship-layer">
+              <div class="ship-reticle"></div>
+              <div class="ship-beam"></div>
+              <div class="ship-beam-pointer"></div>
+              <img id="spaceship-img" src="watch_game/map_spaceship.png" alt="O.M.V. 帝江号" />
+              <div class="ship-caption">
+                <div class="ship-name">O.M.V.帝江号</div>
+                <div class="ship-hub-row">
+                  <img src="watch_game/icon_sapceship_room_icon_control_console.png" alt="" />
+                  <span>总控中枢等级 5</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW 2: REAL 225-COUNTRY 3D WORLD MAP -->
+          <div class="lens-pane" id="view-map">
+            <canvas id="world-map-canvas"></canvas>
+            <div class="map-tag" id="map-tag">CHN · 4.4×</div>
+            <div class="map-ctrl-col">
+              <button class="map-btn" id="map-in">+</button>
+              <button class="map-btn" id="map-out">−</button>
+              <button class="map-btn" id="map-rst">↺</button>
+            </div>
+          </div>
+
+          <!-- VIEW 3: GIANT CLOCK -->
+          <div class="lens-pane" id="view-clock">
+            <div class="clock-hero-wrap">
+              <div class="clock-hero-digits" id="hero-clock">00:00:00</div>
+              <div class="clock-hero-date" id="hero-date">2026.12.01 · TUE</div>
+            </div>
+          </div>
+
+          <!-- VIEW 4: SYSTEM TELEMETRY -->
+          <div class="lens-pane" id="view-sys">
+            <div class="sys-panel-wrap">
+              <div class="sys-box"><div class="k">rAF FPS / DISPLAY</div><div class="v" id="s-fps">120 / 120 Hz</div></div>
+              <div class="sys-box"><div class="k">NATIVE GYRO</div><div class="v" id="s-gyro">200 Hz</div></div>
+              <div class="sys-box"><div class="k">ZERO-FLICKER MOUNT</div><div class="v" id="s-wake">38 ms</div></div>
+              <div class="sys-box"><div class="k">BATTERY CORE</div><div class="v" id="s-bat">-- %</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Exploration Level Badge (matching Image 1!) -->
+      <div class="explore-pill flicker-target">
+        <span class="explore-tick"></span>
+        <img class="explore-ico" src="watch_game/icon_explore.png" alt="" />
+        <span>探索等级</span>
+        <b>07</b>
+        <span class="explore-info-dot">i</span>
+      </div>
+
+      <!-- BOTTOM TWIN CURVED AMBER-GOLD GLASS ARC SECTORS (Zero Sprite Artifact!) -->
+      <div class="bottom-arcs-wrap flicker-target">
+        <svg class="bottom-arcs-svg" viewBox="0 0 348 92" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="amberArcGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#8f7810" stop-opacity="0.70" />
+              <stop offset="58%" stop-color="#c9a816" stop-opacity="0.86" />
+              <stop offset="100%" stop-color="#ffe538" stop-opacity="0.98" />
+            </linearGradient>
+            <linearGradient id="amberRim" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ffe84d" stop-opacity="0.35" />
+              <stop offset="50%" stop-color="#fff48f" stop-opacity="0.95" />
+              <stop offset="100%" stop-color="#ffe84d" stop-opacity="0.35" />
+            </linearGradient>
+          </defs>
+          <!-- Left curved amber-gold sector (工业计划) -->
+          <path d="M 8 10 Q 86 24 168 25 L 168 82 Q 76 78 24 44 Z"
+                fill="url(#amberArcGrad)" stroke="rgba(255,240,120,0.68)" stroke-width="1.3" />
+          <path d="M 28 45 Q 80 76 167 80" fill="none" stroke="url(#amberRim)" stroke-width="3" stroke-linecap="round" />
+
+          <!-- Right curved amber-gold sector (解除锁屏) -->
+          <path d="M 180 25 Q 262 24 340 10 L 324 44 Q 272 78 180 82 Z"
+                fill="url(#amberArcGrad)" stroke="rgba(255,240,120,0.68)" stroke-width="1.3" />
+          <path d="M 181 80 Q 268 76 320 45" fill="none" stroke="url(#amberRim)" stroke-width="3" stroke-linecap="round" />
+        </svg>
+
+        <button class="arc-hit-btn left-hit" data-view="map">
+          <img src="watch_game/btn_techtree.png" alt="" />
+          <span>工业计划</span>
+        </button>
+        <button class="arc-hit-btn right-hit" id="btn-arc-unlock">
+          <img src="watch_game/btn_hubdata.png" alt="" />
+          <span>解除锁屏</span>
+        </button>
+      </div>
+
+      <!-- REAL ENDFIELD INDUSTRIES GLOWING LOGO -->
+      <div class="endfield-logo-wrap flicker-target">
+        <img class="logo-bloom" src="watch_game/ui_main_menu_logo_bloom.png" alt="" />
+        <img class="logo-main" src="watch_game/ui_main_menu_logo_icon.png" alt="ENDFIELD INDUSTRIES" />
+      </div>
+
+      <!-- BOTTOM-LEFT RED POWER UNLOCK + REAL ADMINISTRATOR CARD -->
+      <div class="bl-card-cluster flicker-target">
+        <button class="quit-power-btn" id="btn-quit-unlock" title="点击解锁">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#ffeded" stroke-width="2.3" stroke-linecap="round">
+            <path d="M12 3v8" />
+            <path d="M6.8 6.8a8 8 0 1 0 10.4 0" />
+          </svg>
+        </button>
+        <div class="admin-card" id="btn-card-unlock">
+          <img class="card-bg" src="watch_game/business_card_topic_bp_1_3.png" alt="" />
+          <div class="card-overlay">
+            <img class="admin-avatar" src="watch_game/icon_chr_0004_pelica.png" alt="" />
+            <div class="admin-info">
+              <div class="admin-name">Endministrator</div>
+              <div class="admin-mid">
+                <span class="admin-lv">60</span>
+                <span class="admin-rank-pill">权限等阶 <b>»▶</b></span>
+              </div>
+              <div class="admin-uid">UID:Y700-GEN4 · 点此解锁</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOP-RIGHT GLOWING BANNER / LIVE CLOCK FRAME + CLOSE BUTTON -->
+      <div class="tr-banner-group flicker-target">
+        <div class="banner-clock-frame" id="tr-banner-clock">
+          <span class="banner-news-tag">STANDBY LOCK •</span>
+          <img class="banner-bg" src="watch_game/ui_main_menu_banner_bg_1.png" alt="" />
+          <div class="banner-inner">
+            <div class="banner-top">
+              <span id="tr-date">TUE DEC 1</span>
+              <span id="tr-bat-tag">BAT --%</span>
+            </div>
+            <div id="tr-clock">00:00:00</div>
+            <div class="banner-sub">
+              <span>O.M.V. DIJIANG SYNC</span>
+              <span>Y700 165Hz</span>
+            </div>
+          </div>
+        </div>
+        <button class="close-circle-btn" id="btn-close-unlock" title="解锁">
+          <img src="watch_game/close_btn_bg.png" alt="" />
+        </button>
+      </div>
+
+      <!-- RIGHT 2-COLUMN 3D WRAPPED CURVED TILES (10 Real Game Tiles + Faded Ghost Row!) -->
+      <aside class="right-tile-arc flicker-target">
+        <div class="rt-row">
+          <button class="game-tile" data-view="ship">
+            <img class="t-echo" src="watch_game/button_bg01.png" alt="" />
+            <img class="t-bg" src="watch_game/button_bg01.png" alt="" />
+            <div class="t-content"><img class="t-ico" src="watch_game/adventurebook_icon.png" alt="" /><span class="t-lbl">行动手册</span></div>
+          </button>
+          <button class="game-tile" data-view="clock">
+            <img class="t-echo" src="watch_game/button_bg01.png" alt="" />
+            <img class="t-bg" src="watch_game/button_bg01.png" alt="" />
+            <div class="t-content"><img class="t-ico" src="watch_game/battle_pass_icon.png" alt="" /><span class="t-lbl">通行证</span></div>
+          </button>
+        </div>
+        <div class="rt-row">
+          <button class="game-tile" data-view="map">
+            <img class="t-echo" src="watch_game/button_bg01.png" alt="" />
+            <img class="t-bg" src="watch_game/button_bg01.png" alt="" />
+            <div class="t-content"><img class="t-ico" src="watch_game/domain_icon.png" alt="" /><span class="t-lbl">地区建设</span></div>
+          </button>
+          <button class="game-tile" data-view="sys">
+            <img class="t-echo" src="watch_game/button_bg01.png" alt="" />
+            <img class="t-bg" src="watch_game/button_bg01.png" alt="" />
+            <div class="t-content"><img class="t-ico" src="watch_game/ui_main_menu_friend_btn.png" alt="" /><span class="t-lbl">好友</span></div>
+          </button>
+        </div>
+        <div class="rt-row">
+          <button class="game-tile" data-view="sys">
+            <img class="t-echo" src="watch_game/button_bg01.png" alt="" />
+            <img class="t-bg" src="watch_game/button_bg01.png" alt="" />
+            <div class="t-content"><img class="t-ico" src="watch_game/icon_equipmake.png" alt="" /><span class="t-lbl">装备加工</span></div>
+          </button>
+          <button class="game-tile" data-view="ship">
+            <img class="t-echo" src="watch_game/button_bg01.png" alt="" />
+            <img class="t-bg" src="watch_game/button_bg01.png" alt="" />
+            <div class="t-content"><img class="t-ico" src="watch_game/charfomation_icon.png" alt="" /><span class="t-lbl">编队</span></div>
+          </button>
+        </div>
+        <div class="rt-row">
+          <button class="game-tile" data-view="map">
+            <img class="t-echo" src="watch_game/button_bg01.png" alt="" />
+            <img class="t-bg" src="watch_game/button_bg01.png" alt="" />
+            <div class="t-content"><img class="t-ico" src="watch_game/wiki_icon.png" alt="" /><span class="t-lbl">百科</span></div>
+          </button>
+          <button class="game-tile" data-view="clock">
+            <img class="t-echo" src="watch_game/button_bg01.png" alt="" />
+            <img class="t-bg" src="watch_game/button_bg01.png" alt="" />
+            <div class="t-content"><img class="t-ico" src="watch_game/valuables_icon.png" alt="" /><span class="t-lbl">贵重品库</span></div>
+          </button>
+        </div>
+        <div class="rt-row">
+          <button class="game-tile" data-view="sys">
+            <img class="t-echo" src="watch_game/button_bg01.png" alt="" />
+            <img class="t-bg" src="watch_game/button_bg01.png" alt="" />
+            <div class="t-content"><img class="t-ico" src="watch_game/gem_enhance_icon.png" alt="" /><span class="t-lbl">塔晶集换</span></div>
+          </button>
+          <button class="game-tile" data-view="ship">
+            <img class="t-echo" src="watch_game/button_bg01.png" alt="" />
+            <img class="t-bg" src="watch_game/button_bg01.png" alt="" />
+            <div class="t-content"><img class="t-ico" src="watch_game/storage_icon.png" alt="" /><span class="t-lbl">档案库</span></div>
+          </button>
+        </div>
+        <!-- Authentic bottom fade ghost row with subtle real icons -->
+        <div class="rt-row ghost-row">
+          <div class="game-tile"><img class="t-bg" src="watch_game/button_bg01.png" alt="" /><div class="t-content"><img class="t-ico" src="watch_game/domain_icon.png" alt="" /></div></div>
+          <div class="game-tile"><img class="t-bg" src="watch_game/button_bg01.png" alt="" /><div class="t-content"><img class="t-ico" src="watch_game/wiki_icon.png" alt="" /></div></div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="bl-micro-status">
+      <span class="sig-bars"><i style="height:4px"></i><i style="height:7px"></i><i style="height:10px"></i></span>
+      <span id="micro-wake">38ms</span>
+      <span>UID:Y700-ENDFIELD</span>
+    </div>
+  </div>
+
+<script src="endfield/worldmap_data.js"></script>
+<script>
+(function () {
+  const hudRoot = document.getElementById('hud-root');
+  const watchStage = document.getElementById('watch-stage');
+  const shipLayer = document.getElementById('ship-layer');
+  const ringOuter = document.getElementById('ring-outer-img');
+
+  let baseScale = 1;
+  let isActive = true;
+  let rafId = 0;
+  let unlocking = false;
+  let nativeInfo = {};
+  let activeView = 'ship';
+  let frameCount = 0;
+  let fpsWindowStart = performance.now();
+  let lastFps = 120;
+  let nativeGyroHz = 0;
+  let targetRoll = 0, targetPitch = 0;
+  let curRoll = 0, curPitch = 0;
+
+  function computeBaseScale() {
+    baseScale = Math.min(window.innerWidth / 1105, window.innerHeight / 692) * 0.99;
+  }
+  computeBaseScale();
+
+  function switchView(v) {
+    activeView = v;
+    document.querySelectorAll('.lens-pane').forEach(p => p.classList.toggle('active', p.id === 'view-' + v));
+    document.querySelectorAll('.game-arc-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+    if (v === 'map') requestAnimationFrame(renderMap);
+  }
+
+  // Real 225-Country 3D Map Renderer
+  const mapCanvas = document.getElementById('world-map-canvas');
+  const mapCtx = mapCanvas.getContext('2d');
+  const countries = window.ENDFIELD_WORLD_COUNTRIES || [];
+  let mapCx = 0.788, mapCy = 0.348, mapZoom = 4.4, selectedId = 'CHN';
+
+  function renderMap() {
+    if (activeView !== 'map') return;
+    const rect = mapCanvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(120, Math.round(rect.width * dpr));
+    const h = Math.max(120, Math.round(rect.height * dpr));
+    if (mapCanvas.width !== w || mapCanvas.height !== h) { mapCanvas.width = w; mapCanvas.height = h; }
+    const ctx = mapCtx;
+    ctx.clearRect(0, 0, w, h);
+    const scaleX = w * mapZoom * 0.92;
+    const scaleY = scaleX * 0.62;
+    const sx = (nx) => w * 0.5 + (nx - mapCx) * scaleX;
+    const sy = (ny) => h * 0.48 + (ny - mapCy) * scaleY;
+    const vMinX = (mapCx - (w * 0.6) / scaleX) * 10000;
+    const vMaxX = (mapCx + (w * 0.6) / scaleX) * 10000;
+    const vMinY = (mapCy - (h * 0.65) / scaleY) * 10000;
+    const vMaxY = (mapCy + (h * 0.65) / scaleY) * 10000;
+
+    function trace(c, ox, oy) {
+      ctx.beginPath();
+      for (let i = 0; i < c.r.length; i++) {
+        const ring = c.r[i];
+        if (ring.length < 6) continue;
+        ctx.moveTo(sx(ring[0] / 10000) + ox, sy(ring[1] / 10000) + oy);
+        for (let p = 2; p < ring.length; p += 2) ctx.lineTo(sx(ring[p] / 10000) + ox, sy(ring[p + 1] / 10000) + oy);
+        ctx.closePath();
+      }
+    }
+    let sel = null;
+    for (let i = 0; i < countries.length; i++) {
+      const c = countries[i];
+      if (c.b[2] < vMinX || c.b[0] > vMaxX || c.b[3] < vMinY || c.b[1] > vMaxY) continue;
+      if (c.id === selectedId) { sel = c; continue; }
+      trace(c, 0, 5); ctx.fillStyle = '#181a1e'; ctx.fill('evenodd');
+      trace(c, 0, 0); ctx.fillStyle = '#383b42'; ctx.fill('evenodd');
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1; ctx.stroke();
+    }
+    if (sel) {
+      for (let d = 10; d >= 2; d -= 2) { trace(sel, 0, d); ctx.fillStyle = d > 5 ? '#756800' : '#a89600'; ctx.fill('evenodd'); }
+      const g = ctx.createLinearGradient(w * 0.2, h * 0.2, w * 0.8, h * 0.8);
+      g.addColorStop(0, '#f4e022'); g.addColorStop(0.55, '#ffe800'); g.addColorStop(1, '#c9b300');
+      trace(sel, 0, 0); ctx.fillStyle = g; ctx.fill('evenodd');
+      ctx.strokeStyle = '#fff9a6'; ctx.lineWidth = 1.6; ctx.stroke();
+    }
+    document.getElementById('map-tag').textContent = `${selectedId} · ${mapZoom.toFixed(1)}×`;
+  }
+
+  let md = false, mlx = 0, mly = 0;
+  mapCanvas.addEventListener('pointerdown', (e) => { md = true; mlx = e.clientX; mly = e.clientY; mapCanvas.setPointerCapture(e.pointerId); });
+  mapCanvas.addEventListener('pointermove', (e) => {
+    if (!md) return;
+    const rect = mapCanvas.getBoundingClientRect();
+    const scaleX = rect.width * mapZoom * 0.92;
+    mapCx = Math.max(0.05, Math.min(0.95, mapCx - (e.clientX - mlx) / scaleX));
+    mapCy = Math.max(0.08, Math.min(0.92, mapCy - (e.clientY - mly) / (scaleX * 0.62)));
+    mlx = e.clientX; mly = e.clientY; renderMap();
+  });
+  mapCanvas.addEventListener('pointerup', () => { md = false; });
+  document.getElementById('map-in').addEventListener('click', () => { mapZoom = Math.min(12, mapZoom * 1.25); renderMap(); });
+  document.getElementById('map-out').addEventListener('click', () => { mapZoom = Math.max(1.2, mapZoom / 1.25); renderMap(); });
+  document.getElementById('map-rst').addEventListener('click', () => { mapCx = 0.788; mapCy = 0.348; mapZoom = 4.4; renderMap(); });
+
+  function runDeploymentFlicker() {
+    document.querySelectorAll('.flicker-target').forEach((el, idx) => {
+      try {
+        el.animate([
+          { opacity: 0.12, offset: 0 }, { opacity: 1, offset: 0.16 },
+          { opacity: 0.3, offset: 0.28 }, { opacity: 0.3, offset: 0.44 },
+          { opacity: 1, offset: 0.58 }, { opacity: 1, offset: 1 }
+        ], { duration: 320 + (idx % 3) * 35, delay: idx * 16, easing: 'linear', fill: 'backwards' });
+      } catch (e) {}
+    });
+  }
+
+  function updateClock() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    const mons = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    const tStr = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    document.getElementById('tr-clock').textContent = tStr;
+    document.getElementById('tr-date').textContent = `${days[d.getDay()]} ${mons[d.getMonth()]} ${d.getDate()}`;
+    document.getElementById('hero-clock').textContent = tStr;
+    document.getElementById('hero-date').textContent = `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} · ${days[d.getDay()]}`;
+  }
+
+  window.__hudNativeGyro = function (pitchDeg, rollDeg, hz) {
+    nativeGyroHz = hz || 0;
+    targetRoll = Math.max(-20, Math.min(20, rollDeg));
+    targetPitch = Math.max(-16, Math.min(16, pitchDeg));
+  };
+
+  window.__hudUpdateNativeInfo = function (info) {
+    nativeInfo = info || {};
+    hudRoot.classList.remove('unlocking');
+    unlocking = false;
+    computeBaseScale();
+    if (nativeInfo.batteryPct >= 0) {
+      const chg = nativeInfo.isCharging ? '⚡' : '';
+      document.getElementById('ap-bat').textContent = `${nativeInfo.batteryPct}/100`;
+      document.getElementById('tr-bat-tag').textContent = `BAT ${nativeInfo.batteryPct}%${chg}`;
+      document.getElementById('s-bat').textContent = `${nativeInfo.batteryPct}% ${chg}`;
+    }
+    if (nativeInfo.triggerToFrameMs >= 0) {
+      document.getElementById('s-wake').textContent = `${nativeInfo.triggerToFrameMs} ms`;
+      document.getElementById('micro-wake').textContent = `${nativeInfo.triggerToFrameMs}ms`;
+    }
+  };
+
+  window.__hudSetActive = function (active) {
+    const was = isActive;
+    isActive = !!active;
+    ringOuter.classList.toggle('paused-anim', !isActive);
+    if (isActive) { if (!was) runDeploymentFlicker(); startLoop(); }
+    else { stopLoop(); targetRoll = 0; targetPitch = 0; }
+  };
+
+  function tick(now) {
+    if (!isActive) return;
+    frameCount++;
+    if (now - fpsWindowStart >= 500) {
+      lastFps = Math.round((frameCount * 1000) / (now - fpsWindowStart));
+      frameCount = 0;
+      fpsWindowStart = now;
+      const effHz = Math.max(lastFps, nativeInfo.displayHz || 120);
+      document.getElementById('top-fps').textContent = String(lastFps);
+      document.getElementById('curr-gyro').textContent = String(nativeGyroHz || 0);
+      document.getElementById('curr-hz').textContent = `${effHz}Hz`;
+      document.getElementById('s-fps').textContent = `${lastFps} / ${effHz} Hz`;
+      document.getElementById('s-gyro').textContent = `${nativeGyroHz} Hz`;
+      updateClock();
+    }
+    curRoll += (targetRoll - curRoll) * 0.16;
+    curPitch += (targetPitch - curPitch) * 0.16;
+    const rotY = (-curRoll * 0.22).toFixed(2);
+    const rotX = (curPitch * 0.18).toFixed(2);
+    watchStage.style.transform = `scale(${baseScale.toFixed(4)}) rotateY(${rotY}deg) rotateX(${rotX}deg)`;
+    shipLayer.style.transform = `translate3d(${(curRoll * 0.72).toFixed(2)}px, ${(curPitch * 0.56).toFixed(2)}px, 0)`;
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startLoop() { if (rafId) return; frameCount = 0; fpsWindowStart = performance.now(); updateClock(); rafId = requestAnimationFrame(tick); }
+  function stopLoop() { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
+
+  function triggerUnlock(t0) {
+    if (unlocking) return;
+    unlocking = true;
+    hudRoot.classList.add('unlocking');
+    if (window.HudBridge && typeof window.HudBridge.unlock === 'function') {
+      window.HudBridge.unlock(Math.max(0, Math.round(performance.now() - t0)), 150);
+    } else { window.close(); }
+  }
+
+  document.querySelectorAll('[data-view]').forEach(el => el.addEventListener('click', () => switchView(el.dataset.view)));
+  document.getElementById('tr-banner-clock').addEventListener('click', () => switchView(activeView === 'clock' ? 'ship' : 'clock'));
+  ['btn-arc-unlock', 'btn-quit-unlock', 'btn-close-unlock', 'btn-card-unlock'].forEach(id => {
+    document.getElementById(id).addEventListener('pointerdown', () => triggerUnlock(performance.now()));
+  });
+
+  window.addEventListener('resize', () => { computeBaseScale(); if (activeView === 'map') renderMap(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopLoop(); else if (isActive) startLoop(); });
+
+  if (window.HudBridge && typeof window.HudBridge.getDeviceInfo === 'function') {
+    try { window.__hudUpdateNativeInfo(JSON.parse(window.HudBridge.getDeviceInfo())); } catch (e) {}
+  }
+  updateClock();
+  runDeploymentFlicker();
+  startLoop();
+})();
+</script>
+</body>
+</html>
