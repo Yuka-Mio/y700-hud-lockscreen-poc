@@ -6,6 +6,7 @@
 [![Download APK](https://img.shields.io/badge/⬇%20Download-APK-2ea44f)](https://github.com/Yuka-Mio/y700-hud-lockscreen-poc/releases/latest)
 
 > 🤖 **本仓库由 AI 辅助生成，由 Google Antigravity（谷歌反重力）制作。**
+> Git 提交作者为本仓库维护者，AI 参与情况记录在每条提交信息的 `AI-Assisted: true` 与 `Assisted-by: Google Antigravity` 尾注中。
 
 在 **联想拯救者 Y700 四代（Lenovo Legion Y700 Gen 4）** 上实现的《明日方舟：终末地》风格 3D 锁屏 HUD 概念验证工程：原生 Vulkan 渲染层（`libendfield_watch.so`）+ 系统悬浮窗 / 通知监听 / 天气 / 歌词等 Android 侧能力。
 
